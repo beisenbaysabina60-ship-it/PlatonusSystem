@@ -13,7 +13,6 @@ public class DatabaseInitializer {
         try (Connection connection = DatabaseConnection.getConnection();
              Statement statement = connection.createStatement()) {
 
-            statement.execute("PRAGMA foreign_keys = ON");
 
             // Users table
             statement.execute("""
