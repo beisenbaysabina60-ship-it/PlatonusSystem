@@ -1,0 +1,28 @@
+@startuml
+title PlatonusSystem — Attendance State Diagram
+
+[*] --> Created
+
+Created --> Pending : Save attendance locally
+
+state Pending {
+    [*] --> WaitingForSync
+    WaitingForSync --> WaitingForSync : No internet / server unavailable
+}
+
+Pending --> Synchronizing : Click Synchronize
+
+Synchronizing --> Synced : Server saves attendance
+Synchronizing --> Pending : Sync failed / validation error
+
+Synced --> [*]
+
+note right of Pending
+  Record is stored in browser LocalStorage
+end note
+
+note right of Synced
+  Record is saved in SQLite database
+end note
+
+@enduml
