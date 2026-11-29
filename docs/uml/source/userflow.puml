@@ -1,0 +1,28 @@
+@startuml
+title PlatonusSystem — Student Attendance User Flow
+
+start
+:Open Platonus attendance page;
+:Enter student number;
+:Select lesson;
+:Choose attendance status;
+:Save attendance;
+
+if (Internet available?) then (Yes)
+    :Click Synchronize;
+    :Send attendance to server;
+    if (Server accepts data?) then (Yes)
+        :Save record in SQLite;
+        :Remove local record;
+        :Show successful synchronization;
+    else (No)
+        :Keep record in LocalStorage;
+        :Show synchronization error;
+    endif
+else (No)
+    :Save record in LocalStorage;
+    :Show offline confirmation;
+endif
+
+stop
+@enduml
