@@ -1,12 +1,43 @@
 @startuml
-actor Teacher
-participant "AttendanceMenu" as Menu
-participant "AttendanceDAO" as DAO
-database SQLite
-Teacher -> Menu: Select lesson and attendance status
-Menu -> DAO: addAttendance(attendance)
-DAO -> SQLite: INSERT attendance
-SQLite --> DAO: row inserted
-DAO --> Menu: success
-Menu --> Teacher: confirmation
+title PlatonusSystem — Offline Attendance Sequence Diagram
+
+actor Student
+participant "Web Browser\n(index.html)" as Browser
+database "LocalStorage" as Local
+participant "AttendanceServer" as Server
+participant "DatabaseConnection" as DB
+database "SQLite\n(platonus.db)" as SQLite
+
+Student -> Browser: Select student, lesson\nand attendance status
+Browser -> Local: Save attendance record
+Local --> Browser: Record saved locally
+
+alt Internet/server unavailable
+    Browser --> Student: Attendance saved offline
+    note over Browser, Local
+      Record remains in browser LocalStorage
+      until synchronization
+    end note
+else Connection available
+    Student -> Browser: Click Synchronize
+    Browser -> Server: POST /api/attendance
+    Server -> DB: getConnection()
+    DB -> SQLite: Open SQLite connection
+    SQLite --> DB: Connection established
+    DB --> Server: Connection
+
+    Server -> SQLite: Find student by student_number
+    SQLite --> Server: Student ID
+
+    Server -> SQLite: Validate lesson
+    SQLite --> Server: Lesson result
+
+    Server -> SQLite: INSERT attendance\nON CONFLICT UPDATE
+    SQLite --> Server: Save result
+
+    Server --> Browser: JSON success response
+    Browser -> Local: Remove synchronized record
+    Browser --> Student: Synchronization successful
+end
+
 @enduml
