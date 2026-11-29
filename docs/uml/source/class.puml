@@ -1,32 +1,233 @@
 @startuml
-abstract class User {
-  - id: int
-  - fullName: String
-  - email: String
-  + getRole(): UserRole
+title PlatonusSystem — Class Diagram
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+package "Model" {
+
+    abstract class User {
+        - id: int
+        - fullName: String
+        - email: String
+        + getId(): int
+        + getFullName(): String
+        + getEmail(): String
+        + setFullName(fullName: String): void
+        + setEmail(email: String): void
+        {abstract} + getRole(): UserRole
+        + getInfo(): String
+        + equals(obj: Object): boolean
+        + hashCode(): int
+    }
+
+    class Student {
+        - studentNumber: String
+        - groupName: String
+        + getStudentNumber(): String
+        + getGroupName(): String
+        + setStudentNumber(studentNumber: String): void
+        + setGroupName(groupName: String): void
+        + getRole(): UserRole
+        + getInfo(): String
+    }
+
+    class Teacher {
+        - department: String
+        - academicDegree: String
+        + getDepartment(): String
+        + getAcademicDegree(): String
+        + setDepartment(department: String): void
+        + setAcademicDegree(academicDegree: String): void
+        + getRole(): UserRole
+        + getInfo(): String
+    }
+
+    class Admin {
+        - adminLevel: String
+        + getAdminLevel(): String
+        + setAdminLevel(adminLevel: String): void
+        + getRole(): UserRole
+        + getInfo(): String
+    }
+
+    class Attendance {
+        - id: int
+        - student: Student
+        - lesson: Lesson
+        - status: AttendanceStatus
+        - recordedAt: LocalDateTime
+        - comment: String
+        + getId(): int
+        + getStudent(): Student
+        + getLesson(): Lesson
+        + getStatus(): AttendanceStatus
+        + getRecordedAt(): LocalDateTime
+        + getComment(): String
+        + setStatus(status: AttendanceStatus): void
+        + setComment(comment: String): void
+        + updateRecordedAt(): void
+    }
+
+    class Course {
+        - id: int
+        - courseName: String
+        - courseCode: String
+        - credits: int
+        + getId(): int
+        + getCourseName(): String
+        + getCourseCode(): String
+        + getCredits(): int
+        + setCourseName(courseName: String): void
+        + setCourseCode(courseCode: String): void
+        + setCredits(credits: int): void
+    }
+
+    class Grade {
+        - id: int
+        - student: Student
+        - course: Course
+        - score: double
+        - letterGrade: String
+        - calculateLetterGrade(score: double): String
+        + getId(): int
+        + getStudent(): Student
+        + getCourse(): Course
+        + getScore(): double
+        + getLetterGrade(): String
+        + setScore(score: double): void
+    }
+
+    class Lesson {
+        - id: int
+        - course: Course
+        - teacher: Teacher
+        - group: StudentGroup
+        - date: LocalDate
+        - startTime: LocalTime
+        - endTime: LocalTime
+        - room: String
+        + getId(): int
+        + getCourse(): Course
+        + getTeacher(): Teacher
+        + getGroup(): StudentGroup
+        + getDate(): LocalDate
+        + getStartTime(): LocalTime
+        + getEndTime(): LocalTime
+        + getRoom(): String
+        + setDate(date: LocalDate): void
+        + setStartTime(startTime: LocalTime): void
+        + setEndTime(endTime: LocalTime): void
+        + setRoom(room: String): void
+    }
+
+    class StudentGroup {
+        - id: int
+        - groupName: String
+        - specialty: String
+        + getId(): int
+        + getGroupName(): String
+        + getSpecialty(): String
+        + setGroupName(groupName: String): void
+        + setSpecialty(specialty: String): void
+    }
+
+    enum UserRole {
+        STUDENT
+        TEACHER
+        ADMIN
+    }
+
+    enum AttendanceStatus {
+        PRESENT
+        ABSENT
+        LATE
+        EXCUSED
+    }
 }
-class Student
-class Teacher
-class Admin
+
+package "Repository" {
+
+    interface GenericRepository<T, ID> {
+        + save(entity: T): void
+        + findById(id: ID): Optional<T>
+        + findAll(): List<T>
+        + update(entity: T): void
+        + deleteById(id: ID): void
+        + count(): long
+    }
+
+    class StudentRepository {
+        - studentDAO: StudentDAO
+        + StudentRepository()
+        + StudentRepository(studentDAO: StudentDAO)
+        + save(student: Student): void
+        + findById(id: Integer): Optional<Student>
+        + findAll(): List<Student>
+        + update(student: Student): void
+        + deleteById(id: Integer): void
+        + count(): long
+    }
+}
+
+package "DAO" {
+
+    class StudentDAO {
+        + addStudent(student: Student): void
+        + findById(id: int): Student
+        + findAll(): List<Student>
+        + updateStudent(student: Student): boolean
+        + deleteStudent(id: int): boolean
+        - mapStudent(result: ResultSet): Student
+    }
+}
+
+package "Database" {
+
+    class DatabaseConnection {
+        - DATABASE_URL: String {static, final}
+        - DatabaseConnection()
+        + getConnection(): Connection {static}
+    }
+}
+
 User <|-- Student
 User <|-- Teacher
 User <|-- Admin
-enum UserRole
-User --> UserRole
-class Course
-class StudentGroup
-class Lesson
-class Attendance
-class Grade
-interface GenericRepository<T, ID>
-class StudentRepository
+
+Student ..> UserRole
+Teacher ..> UserRole
+Admin ..> UserRole
+
+Attendance --> "1" Student
+Attendance --> "1" Lesson
+Attendance ..> AttendanceStatus
+
+Grade --> "1" Student
+Grade --> "1" Course
+
+Lesson --> "1" Course
+Lesson --> "1" Teacher
+Lesson --> "1" StudentGroup
+
 StudentRepository ..|> GenericRepository
-StudentRepository --> Student
-Lesson --> Course
-Lesson --> Teacher
-Lesson --> StudentGroup
-Attendance --> Student
-Attendance --> Lesson
-Grade --> Student
-Grade --> Course
+StudentRepository --> "1" StudentDAO
+StudentDAO ..> Student
+StudentDAO ..> DatabaseConnection
+DatabaseConnection ..> Connection
+
+note right of StudentDAO
+  CRUD operations:
+  CREATE, READ, UPDATE, DELETE
+  Transaction and rollback support
+end note
+
+note right of DatabaseConnection
+  SQLite database
+  JDBC connection
+  Foreign keys enabled
+end note
+
 @enduml
