@@ -3,6 +3,7 @@ package kz.platonus.database;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 /**
  * Provides connections to the SQLite database.
@@ -15,6 +16,14 @@ public class DatabaseConnection {
     }
 
     public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(DATABASE_URL);
+        Connection connection = DriverManager.getConnection(DATABASE_URL);
+
+        try (Statement statement = connection.createStatement()) {
+            statement.execute("PRAGMA foreign_keys = ON");
+            return connection;
+        } catch (SQLException exception) {
+            connection.close();
+            throw exception;
+        }
     }
 }
