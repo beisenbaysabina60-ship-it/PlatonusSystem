@@ -1,0 +1,34 @@
+@startuml
+title PlatonusSystem — Offline Attendance Activity Diagram
+
+start
+
+:Open attendance web page;
+:Select student;
+:Select lesson;
+:Choose attendance status;
+
+:Save attendance record;
+
+if (Internet/server available?) then (Yes)
+    :Click Synchronize;
+    :Send POST /api/attendance;
+    :Validate student and lesson;
+
+    if (Data valid?) then (Yes)
+        :Save attendance in SQLite;
+        :Receive success response;
+        :Remove synchronized record from LocalStorage;
+        :Display synchronization success;
+    else (No)
+        :Display error message;
+        :Keep record in LocalStorage;
+    endif
+
+else (No)
+    :Keep record in browser LocalStorage;
+    :Display offline saved message;
+endif
+
+stop
+@enduml
