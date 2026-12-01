@@ -1,0 +1,15 @@
+@startuml
+title PlatonusSystem — Attendance State (method triggers)
+[*] --> Created : form data entered
+Created --> Pending : addAttendance() → saveData() / LocalStorage.setItem()
+Pending --> Synchronizing : syncData() / fetch(POST)
+Pending --> Pending : server unavailable
+Synchronizing --> Synced : saveAttendance() success / sendJson(success)
+Synchronizing --> Pending : validation/network/DB error
+Synced --> [*] : remove local pending item
+note right of Synchronizing
+  Server handler: AttendanceServer.saveAttendance(HttpExchange)
+  Parses fields with parseForm(String)
+  Opens DB with DatabaseConnection.getConnection()
+end note
+@enduml

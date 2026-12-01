@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platonus Offline Attendance</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f6f9;
+            color: #222;
+        }
+
+        header {
+            background: #173b72;
+            color: white;
+            padding: 20px 40px;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        header p {
+            margin-bottom: 0;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .status {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .offline {
+            color: #d9534f;
+            font-weight: bold;
+        }
+
+        .online {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #00000010;
+            margin-bottom: 20px;
+        }
+
+        input, select, button {
+            padding: 10px;
+            margin: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #173b72;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #24569b;
+        }
+
+        .sync-btn {
+            background: #28a745;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #173b72;
+            color: white;
+        }
+
+        .pending {
+            color: orange;
+            font-weight: bold;
+        }
+
+        .synced {
+            color: green;
+            font-weight: bold;
+        }
+
+        @media(max-width: 700px) {
+            .status {
+                display: block;
+            }
+
+            table {
+                font-size: 12px;
+            }
+        }
+    </style>
+
+<style>
+/* Modern Platonus Offline Attendance Design */
+body {
+    background: linear-gradient(135deg, #eaf0fa 0%, #f7f9fd 55%, #e8eef9 100%);
+    color: #172b4d;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+header {
+    background: linear-gradient(120deg, #102b55, #1d4e89, #2563a6);
+    padding: 34px 7%;
+    box-shadow: 0 8px 25px rgba(16,43,85,.18);
+}
+header h1 {
+    font-size: 30px;
+    font-weight: 750;
+    letter-spacing: .3px;
+}
+header p {
+    color: #dceaff;
+    font-size: 15px;
+}
+.container {
+    max-width: 1180px;
+    margin: 35px auto;
+    padding: 20px;
+}
+.status, .card {
+    background: rgba(255,255,255,.96);
+    border: 1px solid #e4eaf3;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(31,55,90,.08);
+    padding: 28px;
+    margin-bottom: 25px;
+}
+.status h3 {
+    color: #64748b;
+    font-size: 14px;
+    margin-top: 0;
+}
+#connectionStatus, #recordCount {
+    font-size: 23px;
+    font-weight: 800;
+}
+.card h2 {
+    color: #173b72;
+    font-size: 23px;
+    margin-top: 0;
+    margin-bottom: 22px;
+}
+input, select {
+    min-height: 46px;
+    padding: 12px 14px;
+    margin: 5px;
+    border: 1px solid #d6dfec;
+    border-radius: 10px;
+    background: #fbfcff;
+    color: #243b5a;
+    outline: none;
+    transition: .2s;
+}
+input:focus, select:focus {
+    border-color: #3478c8;
+    box-shadow: 0 0 0 3px rgba(52,120,200,.12);
+}
+button {
+    min-height: 43px;
+    padding: 11px 19px;
+    margin: 5px;
+    border-radius: 10px;
+    background: linear-gradient(120deg, #173b72, #2865a8);
+    color: white;
+    font-weight: 650;
+    transition: transform .2s, box-shadow .2s;
+    box-shadow: 0 4px 10px rgba(23,59,114,.16);
+}
+button:hover {
+    background: linear-gradient(120deg, #24569b, #347bc1);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(23,59,114,.2);
+}
+button.sync-btn {
+    background: linear-gradient(120deg, #159957, #28b76b);
+}
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-top: 20px;
+    overflow: hidden;
+    border-radius: 12px;
+}
+th {
+    background: #173b72;
+    color: white;
+    font-weight: 700;
+    padding: 16px;
+}
+td {
+    padding: 15px 16px;
+    border-bottom: 1px solid #e8edf4;
+    background: white;
+}
+tbody tr:hover td {
+    background: #f1f6fd;
+}
+.pending {
+    color: #e58a00;
+    font-weight: 800;
+}
+.synced {
+    color: #159957;
+    font-weight: 800;
+}
+.online { color: #159957; }
+.offline { color: #dc4545; }
+
+@media(max-width: 760px) {
+    header { padding: 25px 20px; }
+    header h1 { font-size: 23px; }
+    .container { padding: 12px; }
+    .status { gap: 15px; }
+    .card { padding: 18px; overflow-x: auto; }
+    input, select { width: calc(100% - 10px); }
+    table { min-width: 600px; }
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+    <h1>Platonus — Offline Attendance</h1>
+    <p>QR-код жұмыс істемеген жағдайда қатысуды резервтік тіркеу жүйесі</p>
+</header>
+
+<div class="container">
+
+    <div class="status">
+        <div>
+            <h3>Интернет жағдайы:</h3>
+            <span id="connectionStatus"></span>
+        </div>
+
+        <div>
+            <h3>Сақталған жазбалар:</h3>
+            <span id="recordCount">0</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Қатысуды белгілеу</h2>
+
+        <input type="text" id="studentId"
+               placeholder="Студент ID">
+
+        <input type="number" id="lessonId" placeholder="Сабақ ID">
+
+        <input type="text" id="studentName"
+               placeholder="Студент аты-жөні">
+
+        <input type="text" id="course"
+               placeholder="Пән атауы">
+
+        <select id="attendanceStatus">
+            <option value="PRESENT">Қатысты (PRESENT)</option>
+            <option value="ABSENT">Қатыспады (ABSENT)</option>
+        </select>
+
+        <button onclick="addAttendance()">
+            Қатысуды сақтау
+        </button>
+    </div>
+
+    <div class="card">
+        <h2>Қатысу журналы</h2>
+
+        <button class="sync-btn" onclick="syncData()">
+            Деректерді синхрондау
+        </button>
+
+        <button onclick="clearData()">
+            Журналды тазалау
+        </button>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Студент</th>
+                    <th>Пән</th>
+                    <th>Статус</th>
+                    <th>Синхрондау</th>
+                </tr>
+            </thead>
+
+            <tbody id="attendanceTable">
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+    let attendanceRecords = JSON.parse(
+        localStorage.getItem("attendanceRecords")
+    ) || [];
+
+    function updateConnectionStatus() {
+        const status = document.getElementById("connectionStatus");
+
+        if (navigator.onLine) {
+            status.textContent = "ONLINE";
+            status.className = "online";
+        } else {
+            status.textContent = "OFFLINE";
+            status.className = "offline";
+        }
+    }
+
+    function addAttendance() {
+        const studentId = document.getElementById("studentId").value;
+        const lessonId = document.getElementById("lessonId").value;
+        const studentName = document.getElementById("studentName").value;
+        const course = document.getElementById("course").value;
+        const status = document.getElementById("attendanceStatus").value;
+
+        if (!studentId || !lessonId || !studentName || !course) {
+            alert("Барлық өрістерді толтырыңыз!");
+            return;
+        }
+
+        const record = {
+            id: Date.now(),
+            studentId: studentId,
+            lessonId: lessonId,
+            studentName: studentName,
+            course: course,
+            status: status,
+            syncStatus: "PENDING",
+            date: new Date().toLocaleString()
+        };
+
+        attendanceRecords.push(record);
+
+        saveData();
+        renderTable();
+
+        document.getElementById("studentId").value = "";
+        document.getElementById("lessonId").value = "";
+        document.getElementById("studentName").value = "";
+        document.getElementById("course").value = "";
+
+        alert("Қатысу деректері сақталды!");
+    }
+
+    function saveData() {
+        localStorage.setItem(
+            "attendanceRecords",
+            JSON.stringify(attendanceRecords)
+        );
+    }
+
+    function renderTable() {
+        const table = document.getElementById("attendanceTable");
+
+        table.innerHTML = "";
+
+        attendanceRecords.forEach(record => {
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${record.studentId}</td>
+                <td>${record.studentName}</td>
+                <td>${record.course}</td>
+                <td>${record.status}</td>
+                <td class="${record.syncStatus === 'SYNCED' ? 'synced' : 'pending'}">
+                    ${record.syncStatus}
+                </td>
+            `;
+
+            table.appendChild(row);
+        });
+
+        document.getElementById("recordCount").textContent =
+            attendanceRecords.length;
+    }
+
+    async function syncData() {
+        if (!navigator.onLine) {
+            alert("Интернет жоқ! Деректер жергілікті сақталған.");
+            return;
+        }
+
+        const pendingRecords = attendanceRecords.filter(
+            record => record.syncStatus === "PENDING"
+        );
+
+        if (pendingRecords.length === 0) {
+            alert("Синхрондалатын жаңа жазба жоқ.");
+            return;
+        }
+
+        let synced = 0;
+
+        for (const record of pendingRecords) {
+            try {
+                const response = await fetch("/api/attendance", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    body: new URLSearchParams({
+                        studentId: record.studentId,
+                        lessonId: record.lessonId,
+                        status: record.status,
+                        comment: "Offline attendance: " + record.studentName
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.text();
+                    console.error("Sync failed:", error);
+                    continue;
+                }
+
+                const result = await response.json();
+
+                if (result.success) {
+                    record.syncStatus = "SYNCED";
+                    synced++;
+                }
+            } catch (error) {
+                console.error("Server connection failed:", error);
+                break;
+            }
+        }
+
+        saveData();
+        renderTable();
+
+        alert(
+            synced + " жазба серверге жіберілді. " +
+            (pendingRecords.length - synced) + " жазба күтіп тұр."
+        );
+    }
+
+    function clearData() {
+        if (confirm("Барлық жазбаларды өшіресіз бе?")) {
+            attendanceRecords = [];
+            saveData();
+            renderTable();
+        }
+    }
+
+    window.addEventListener("online", updateConnectionStatus);
+    window.addEventListener("offline", updateConnectionStatus);
+
+    updateConnectionStatus();
+    renderTable();
+</script>
+
+</body>
+</html>

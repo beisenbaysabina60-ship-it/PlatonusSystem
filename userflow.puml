@@ -1,0 +1,28 @@
+@startuml
+title PlatonusSystem — Application User Flow (actual Java methods)
+start
+:App.main(args) / printMenu();
+if (Selected menu?) then (Attendance)
+ :AttendanceService.recordAttendance();
+ :AttendanceDAO.addAttendance();
+ :AttendanceService.calculateAttendancePercentage();
+elseif (Grades)
+ :GradeService.addGrade() / updateGrade();
+ :GradeDAO.addGrade() / updateGrade();
+ :GradeStatisticsService.getExcellentGrades() / groupGradesByLetter();
+elseif (Schedule)
+ :ScheduleGenerator.generate();
+ :ScheduleConflictService.isAvailable();
+ :ScheduleConflictService.findConflicts();
+elseif (Export)
+ :GradeCSVExporter.exportAllGrades();
+ :GradeJSONExporter.exportAllGrades();
+elseif (Concurrency)
+ :GradeConcurrencyService.calculateAverageAsync();
+ :GradeProcessingTask.call();
+elseif (RBAC demo)
+ :RolePermissionService.hasPermission();
+ :RolePermissionService.requirePermission();
+endif
+stop
+@enduml

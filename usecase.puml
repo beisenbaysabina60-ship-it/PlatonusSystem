@@ -1,0 +1,66 @@
+@startuml
+title PlatonusSystem — Use Case Diagram (6 actors, 13 use cases)
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #F7FAFF
+  BorderColor #315A86
+}
+actor Student as Student
+actor Teacher as Teacher
+actor Administrator as Admin
+actor "Dean's Office Staff" as Dean
+actor "Department Head" as Head
+actor "IT Administrator" as IT
+rectangle "PlatonusSystem (educational prototype)" {
+  usecase "View own grades and
+attendance" as UC1
+  usecase "View lesson schedule" as UC2
+  usecase "Record attendance" as UC3
+  usecase "Synchronize offline
+attendance" as UC4
+  usecase "Manage grades" as UC5
+  usecase "Manage lessons and
+schedule" as UC6
+  usecase "Manage student records" as UC7
+  usecase "Manage teacher records" as UC8
+  usecase "Manage courses and groups" as UC9
+  usecase "View performance
+statistics" as UC10
+  usecase "Export reports
+(CSV / JSON)" as UC11
+  usecase "Evaluate role permissions" as UC12
+  usecase "Maintain database" as UC13
+  usecase "View system status" as UC14
+}
+Student --> UC1
+Student --> UC2
+Teacher --> UC2
+Teacher --> UC3
+Teacher --> UC4
+Teacher --> UC5
+Teacher --> UC6
+Teacher --> UC11
+Admin --> UC7
+Admin --> UC8
+Admin --> UC9
+Admin --> UC6
+Admin --> UC13
+Admin --> UC12
+Dean --> UC10
+Dean --> UC11
+Head --> UC8
+Head --> UC6
+Head --> UC10
+Head --> UC11
+IT --> UC13
+IT --> UC14
+IT --> UC12
+note bottom of IT
+  Role permission evaluation is implemented by RolePermissionService.
+  Operational monitoring and database administration screens are not implemented;
+  these are modeled as role-level responsibilities only.
+end note
+@enduml
