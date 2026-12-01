@@ -1,233 +1,147 @@
 @startuml
-title PlatonusSystem — Class Diagram
-
+title PlatonusSystem — Class Diagram (Java 17, code-aligned)
 skinparam classAttributeIconSize 0
 skinparam linetype ortho
 skinparam packageStyle rectangle
 skinparam shadowing false
-
+hide empty members
 package "Model" {
-
-    abstract class User {
-        - id: int
-        - fullName: String
-        - email: String
-        + getId(): int
-        + getFullName(): String
-        + getEmail(): String
-        + setFullName(fullName: String): void
-        + setEmail(email: String): void
-        {abstract} + getRole(): UserRole
-        + getInfo(): String
-        + equals(obj: Object): boolean
-        + hashCode(): int
-    }
-
-    class Student {
-        - studentNumber: String
-        - groupName: String
-        + getStudentNumber(): String
-        + getGroupName(): String
-        + setStudentNumber(studentNumber: String): void
-        + setGroupName(groupName: String): void
-        + getRole(): UserRole
-        + getInfo(): String
-    }
-
-    class Teacher {
-        - department: String
-        - academicDegree: String
-        + getDepartment(): String
-        + getAcademicDegree(): String
-        + setDepartment(department: String): void
-        + setAcademicDegree(academicDegree: String): void
-        + getRole(): UserRole
-        + getInfo(): String
-    }
-
-    class Admin {
-        - adminLevel: String
-        + getAdminLevel(): String
-        + setAdminLevel(adminLevel: String): void
-        + getRole(): UserRole
-        + getInfo(): String
-    }
-
-    class Attendance {
-        - id: int
-        - student: Student
-        - lesson: Lesson
-        - status: AttendanceStatus
-        - recordedAt: LocalDateTime
-        - comment: String
-        + getId(): int
-        + getStudent(): Student
-        + getLesson(): Lesson
-        + getStatus(): AttendanceStatus
-        + getRecordedAt(): LocalDateTime
-        + getComment(): String
-        + setStatus(status: AttendanceStatus): void
-        + setComment(comment: String): void
-        + updateRecordedAt(): void
-    }
-
-    class Course {
-        - id: int
-        - courseName: String
-        - courseCode: String
-        - credits: int
-        + getId(): int
-        + getCourseName(): String
-        + getCourseCode(): String
-        + getCredits(): int
-        + setCourseName(courseName: String): void
-        + setCourseCode(courseCode: String): void
-        + setCredits(credits: int): void
-    }
-
-    class Grade {
-        - id: int
-        - student: Student
-        - course: Course
-        - score: double
-        - letterGrade: String
-        - calculateLetterGrade(score: double): String
-        + getId(): int
-        + getStudent(): Student
-        + getCourse(): Course
-        + getScore(): double
-        + getLetterGrade(): String
-        + setScore(score: double): void
-    }
-
-    class Lesson {
-        - id: int
-        - course: Course
-        - teacher: Teacher
-        - group: StudentGroup
-        - date: LocalDate
-        - startTime: LocalTime
-        - endTime: LocalTime
-        - room: String
-        + getId(): int
-        + getCourse(): Course
-        + getTeacher(): Teacher
-        + getGroup(): StudentGroup
-        + getDate(): LocalDate
-        + getStartTime(): LocalTime
-        + getEndTime(): LocalTime
-        + getRoom(): String
-        + setDate(date: LocalDate): void
-        + setStartTime(startTime: LocalTime): void
-        + setEndTime(endTime: LocalTime): void
-        + setRoom(room: String): void
-    }
-
-    class StudentGroup {
-        - id: int
-        - groupName: String
-        - specialty: String
-        + getId(): int
-        + getGroupName(): String
-        + getSpecialty(): String
-        + setGroupName(groupName: String): void
-        + setSpecialty(specialty: String): void
-    }
-
-    enum UserRole {
-        STUDENT
-        TEACHER
-        ADMIN
-    }
-
-    enum AttendanceStatus {
-        PRESENT
-        ABSENT
-        LATE
-        EXCUSED
-    }
+  abstract class User {
+    - id: int
+    - fullName: String
+    - email: String
+    + getId(): int
+    + getFullName(): String
+    + getEmail(): String
+    + setFullName(fullName: String): void
+    + setEmail(email: String): void
+    + getRole(): UserRole {abstract}
+    + getInfo(): String
+  }
+  class Student {
+    - studentNumber: String
+    - groupName: String
+    + getStudentNumber(): String
+    + getGroupName(): String
+    + getRole(): UserRole
+    + getInfo(): String
+  }
+  class Teacher {
+    - department: String
+    - academicDegree: String
+    + getDepartment(): String
+    + getAcademicDegree(): String
+    + getRole(): UserRole
+    + getInfo(): String
+  }
+  class Admin {
+    - adminLevel: String
+    + getAdminLevel(): String
+    + getRole(): UserRole
+    + getInfo(): String
+  }
+  class DeanOfficeStaff {
+    - department: String
+    + getDepartment(): String
+    + getRole(): UserRole
+    + getInfo(): String
+  }
+  class DepartmentHead {
+    - department: String
+    + getDepartment(): String
+    + getRole(): UserRole
+    + getInfo(): String
+  }
+  class ITAdministrator {
+    - responsibilityArea: String
+    + getResponsibilityArea(): String
+    + getRole(): UserRole
+    + getInfo(): String
+  }
+  enum UserRole {
+    STUDENT
+    TEACHER
+    ADMIN
+    DEAN_OFFICE_STAFF
+    DEPARTMENT_HEAD
+    IT_ADMINISTRATOR
+  }
+  class Attendance { + getId(): int; + getStatus(): AttendanceStatus }
+  class Grade
+  class Course
+  class Lesson
+  class StudentGroup
+  enum AttendanceStatus {
+    PRESENT
+    ABSENT
+    LATE
+    EXCUSED
+  }
 }
-
-package "Repository" {
-
-    interface GenericRepository<T, ID> {
-        + save(entity: T): void
-        + findById(id: ID): Optional<T>
-        + findAll(): List<T>
-        + update(entity: T): void
-        + deleteById(id: ID): void
-        + count(): long
-    }
-
-    class StudentRepository {
-        - studentDAO: StudentDAO
-        + StudentRepository()
-        + StudentRepository(studentDAO: StudentDAO)
-        + save(student: Student): void
-        + findById(id: Integer): Optional<Student>
-        + findAll(): List<Student>
-        + update(student: Student): void
-        + deleteById(id: Integer): void
-        + count(): long
-    }
+package "Service / Security" {
+  class AttendanceService { + recordAttendance(attendance: Attendance): void; + updateAttendanceStatus(id: int, status: AttendanceStatus): void; + getStudentAttendance(studentId: int): List<Attendance>; + getLessonAttendance(lessonId: int): List<Attendance>; + calculateAttendancePercentage(studentId: int): double; + countByStatus(studentId: int, status: AttendanceStatus): long }
+  class GradeService { + addGrade(grade: Grade): void; + updateGrade(gradeId: int, score: double): void; + getStudentGrades(studentId: int): List<Grade>; + getCourseGrades(courseId: int): List<Grade>; + calculateAverageGrade(studentId: int): double }
+  class RolePermissionService { + hasPermission(role: UserRole, permission: SystemPermission): boolean; + requirePermission(role: UserRole, permission: SystemPermission): void; + getPermissions(role: UserRole): Set<SystemPermission> }
+  enum SystemPermission
 }
-
-package "DAO" {
-
-    class StudentDAO {
-        + addStudent(student: Student): void
-        + findById(id: int): Student
-        + findAll(): List<Student>
-        + updateStudent(student: Student): boolean
-        + deleteStudent(id: int): boolean
-        - mapStudent(result: ResultSet): Student
-    }
+package "Repository / DAO" {
+  interface GenericRepository<T, ID> { + save(entity: T): void; + findById(id: ID): Optional<T>; + findAll(): List<T>; + update(entity: T): void; + deleteById(id: ID): void; + count(): long }
+  class StudentRepository { + save(student: Student): void; + findById(id: Integer): Optional<Student>; + findAll(): List<Student>; + update(student: Student): void; + deleteById(id: Integer): void; + count(): long }
+  class StudentDAO { + addStudent(student: Student): void; + findById(id: int): Student; + findAll(): List<Student>; + updateStudent(student: Student): void; + deleteStudent(id: int): void }
+  class AttendanceDAO
+  class GradeDAO
 }
-
-package "Database" {
-
-    class DatabaseConnection {
-        - DATABASE_URL: String {static, final}
-        - DatabaseConnection()
-        + getConnection(): Connection {static}
-    }
+package "Database / Web" {
+  class DatabaseConnection { + getConnection(): Connection {static} }
+  class DatabaseInitializer { + initialize(): void {static} }
+  class AttendanceServer { + main(args: String[]): void {static}; - saveAttendance(exchange: HttpExchange): void {static}; - parseForm(body: String): Map<String,String> {static}; - sendJson(exchange, code, message): void {static} }
 }
-
 User <|-- Student
 User <|-- Teacher
 User <|-- Admin
-
-Student ..> UserRole
-Teacher ..> UserRole
-Admin ..> UserRole
-
-Attendance --> "1" Student
-Attendance --> "1" Lesson
-Attendance ..> AttendanceStatus
-
-Grade --> "1" Student
-Grade --> "1" Course
-
-Lesson --> "1" Course
-Lesson --> "1" Teacher
-Lesson --> "1" StudentGroup
-
-StudentRepository ..|> GenericRepository
-StudentRepository --> "1" StudentDAO
-StudentDAO ..> Student
-StudentDAO ..> DatabaseConnection
-DatabaseConnection ..> Connection
-
-note right of StudentDAO
-  CRUD operations:
-  CREATE, READ, UPDATE, DELETE
-  Transaction and rollback support
+User <|-- DeanOfficeStaff
+User <|-- DepartmentHead
+User <|-- ITAdministrator
+StudentRepository ..|> GenericRepository : implements
+User ..> UserRole : returns
+RolePermissionService ..> UserRole : checks
+RolePermissionService ..> SystemPermission : evaluates
+Attendance "0..*" --> "1" Student : belongs to
+Attendance "0..*" --> "1" Lesson : for
+Grade "0..*" --> "1" Student : assigned to
+Grade "0..*" --> "1" Course : for
+Lesson "0..*" --> "1" Course : belongs to
+Lesson "0..*" --> "1" Teacher : taught by
+Lesson "0..*" --> "1" StudentGroup : scheduled for
+AttendanceService ..> AttendanceDAO : uses
+GradeService ..> GradeDAO : uses
+StudentRepository --> "1" StudentDAO : delegates
+StudentDAO ..> DatabaseConnection : obtains connection
+AttendanceDAO ..> DatabaseConnection : obtains connection
+GradeDAO ..> DatabaseConnection : obtains connection
+DatabaseInitializer ..> DatabaseConnection : initializes schema
+AttendanceServer ..> DatabaseConnection : persists attendance
+note right of RolePermissionService
+  RBAC policy checks are implemented.
+  Full authentication and enforcement
+  at every endpoint/DAO are not implemented.
 end note
-
-note right of DatabaseConnection
-  SQLite database
-  JDBC connection
-  Foreign keys enabled
+note bottom of StudentGroup
+  Multiplicities describe the relational/domain model.
+  Student currently stores groupName as String;
+  there is no object reference to StudentGroup in Student.
 end note
+class StudentNotFoundException <<exception>> {
+  +StudentNotFoundException(studentId: int)
+}
+StudentDAO ..> StudentNotFoundException : throws
 
+
+class DemoDataVerifier {
+  +verifyAndPrint(): void
+}
+DemoDataVerifier ..> DatabaseConnection
+DemoDataVerifier ..> StudentGroup
+DemoDataVerifier ..> Attendance
+DemoDataVerifier ..> Grade
 @enduml
